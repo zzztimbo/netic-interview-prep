@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import Optional
 
 
+
 def find_earliest_slot(
     available_slots: list[datetime],
     preferred_time: datetime,
@@ -21,9 +22,22 @@ def find_earliest_slot(
 
     Raises ValueError if preferred_time or any slot is timezone-naive.
     """
-    for idx in range(len(available_slots) - 1):
-        if available_slots[idx] >= preferred_time:
-            return available_slots[idx]
+
+    # ensure every avail slot has offset
+    for slot in available_slots:
+        if slot.tzinfo is None:
+            raise ValueError(f"{slot} in available slots does not have a timezone")
+
+    if preferred_time.tzinfo is None:
+        raise ValueError(f"preferred time {preferred_time} does not have a timezone")
+
+    # finding earliest only works if the slots are sorted
+    sorted_slots = sorted(available_slots)
+
+    for slot in sorted_slots:
+        if slot >= preferred_time:
+            return slot
+
     return None
 
 
@@ -31,15 +45,17 @@ def build_reservation(
     customer_id: str,
     slot_time: datetime,
     is_emergency: bool = False,
-    tags: list[str] = [],
+    tags: Optional[list[str]] = None,
 ) -> dict:
     """Create a reservation payload for downstream CRM sync."""
+    _tags = [] if tags is None else tags.copy()
+
     if is_emergency:
-        tags.append("emergency")
+        _tags.append("emergency")
 
     return {
         "customer_id": customer_id,
         "slot_time": slot_time.isoformat(),
         "is_emergency": is_emergency,
-        "tags": tags,
+        "tags": _tags,
     }
