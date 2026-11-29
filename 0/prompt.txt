@@ -1,0 +1,29 @@
+ok the trail is merged
+
+---
+
+ok. how do i start?
+
+---
+
+i ran uv run run_drill.py 1  i see the problem statement. now what?
+
+---
+
+ok. let's tackle the emergency tag leaked. this seems to be a global state problem. there must be some assignment that doesn't get reverted to default after creating an emergency ticket.
+
+---
+
+What is the next exercise
+
+---
+
+I think we are at 02
+
+---
+
+I finished 01 on my own
+
+---
+
+Please create a PR or trail to update the repo
